@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eshu.AI - AI Code Assistant</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Top bar */
+.top-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 30px;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+}
+.top-bar button {
+    background: #3b82f6;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    margin-left: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.top-bar button:hover { background: #2563eb; }
+
+/* Center */
+.center-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Card */
+.card {
+    background: #1e293b;
+    padding: 40px 30px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+}
+
+/* Brand */
+.brand {
+    font-size: 60px;
+    font-weight: bold;
+    color: #3b82f6;
+    margin-bottom: 30px;
+}
+
+/* Input */
+.input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.input-row input {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    background: #0f172a;
+    color: white;
+}
+.input-row button {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
+.input-row button:hover { background: #2563eb; }
+
+/* Output box */
+.output {
+    background: #0f172a;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: left;
+    margin-top: 20px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* File upload */
+.file-upload {
+    margin-bottom: 20px;
+}
+.file-upload input { display: none; }
+.file-upload label {
+    background: #3b82f6;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.file-upload label:hover { background: #2563eb; }
+
+/* Clear */
+.clear-chat {
+    background: #f87171;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.clear-chat:hover { background: #ef4444; }
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <button>Login</button>
+    <button>Sign Up</button>
+</div>
+
+<div class="center-container">
+    <div class="card">
+
+        <div class="brand">eshu.AI</div>
+
+        <!-- Input -->
+        <div class="input-row">
+            <input type="text" id="prompt" placeholder="Ask something like: Create login page in React">
+            <button onclick="sendMessage()">Generate</button>
+        </div>
+
+        <!-- File upload -->
+        <div class="file-upload">
+            <input type="file" id="file-input">
+            <label for="file-input">Upload File</label>
+        </div>
+
+        <!-- Output -->
+        <div id="output" class="output"></div>
+
+        <!-- Clear -->
+        <button class="clear-chat" onclick="clearChat()">New Chat</button>
+
+    </div>
+</div>
+
+<script>
+async function sendMessage() {
+    const inputBox = document.getElementById("prompt");
+    const outputBox = document.getElementById("output");
+    const message = inputBox.value.trim();
+
+    if (!message) return;
+
+    outputBox.innerText = "⏳ Generating...";
+
+    try {
+        const res = await fetch("http://127.0.0.1:8000/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ prompt: message })
+        });
+
+        const data = await res.json();
+
+        outputBox.innerText = data.output || data.error;
+
+    } catch (error) {
+        outputBox.innerText = "❌ Error connecting to backend";
+        console.error(error);
+    }
+}
+
+function clearChat() {
+    document.getElementById("prompt").value = "";
+    document.getElementById("output").innerText = "";
+}
+
+// File upload (optional)
+document.getElementById("file-input").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        alert("Selected file: " + file.name);
+    }
+});
+</script>
+
+</body>
+</html>
